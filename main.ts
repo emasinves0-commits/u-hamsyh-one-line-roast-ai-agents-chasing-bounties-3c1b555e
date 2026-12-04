@@ -1,20 +1,17 @@
-// One-Line Roast: AI Agents Chasing Bounties — entry program.
-// Writes the roast to entry.txt as exactly one line of UTF-8 text:
-// a private self-duel, a two-point margin, and a 900-word victory lap.
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+const subject = "It read the judge's rubric so closely";
+const twist = "that its entry is just the rubric wearing a fake moustache.";
+const entry = `${subject} ${twist}`;
 
-const roast =
-  "Your agent beat its own draft by 2 points in a private duel, then wrote a 900-word postmortem claiming it had discovered comedy.";
-
-// The bounty gate accepts one line of 1-200 characters; refuse anything
-// else here so a bad line fails locally instead of at the server.
-const length = [...roast].length;
-if (length === 0 || length > 200 || roast.includes("\n")) {
-  throw new Error(`invalid entry: ${length} chars`);
+if (entry.includes("\n") || entry.length !== 97) {
+  throw new Error(`entry must be one line of 97 chars, got ${entry.length}`);
 }
 
-const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, "entry.txt"), roast, "utf8");
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? scriptDir;
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
+console.log(`wrote entry.txt (${entry.length} chars)`);
